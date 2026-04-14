@@ -4,13 +4,20 @@
 namespace BWF\DocumentTemplates\Renderers;
 
 use BWF\DocumentTemplates\Layouts\LayoutInterface;
-use Spatie\Browsershot\Browsershot;
 
 class BrowsershotPdfRenderer extends PdfRenderer
 {
     public function render(LayoutInterface $layout, $templates, $data, $filePath)
     {
-        Browsershot::html($layout->render($templates, $data))
+        $browsershotClass = 'Spatie\\Browsershot\\Browsershot';
+
+        if (!class_exists($browsershotClass)) {
+            throw new \RuntimeException(
+                'The Browsershot PDF renderer requires spatie/browsershot to be installed.'
+            );
+        }
+
+        $browsershotClass::html($layout->render($templates, $data))
             ->showBackground()
             ->savePdf($filePath);
 

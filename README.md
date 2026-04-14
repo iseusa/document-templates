@@ -16,8 +16,8 @@ This package is part of the Business Workflow Framework. For a quick introductio
 ## Getting started
 ### Requirements
 #### Document templates version 6
-- Laravel 9 or newer
-- php 8+
+- Laravel 9, 10, 11 or 12
+- php 8+ (Laravel 12 requires php 8.2+)
 #### Document templates version 5 
  - Laravel 9 or 10
  - php 8+
@@ -35,6 +35,12 @@ Install with composer
 
 ```sh
 composer require 42coders/document-templates 
+```
+
+If you want to use the optional `BrowsershotPdfRenderer`, install Browsershot separately:
+
+```sh
+composer require spatie/browsershot
 ```
 
 Publish the migrations, views, vue components and config:

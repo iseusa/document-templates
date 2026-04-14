@@ -3,15 +3,13 @@
 
 namespace BWF\DocumentTemplates\Tests\MailTemplates;
 
-use App\User;
 use BWF\DocumentTemplates\DocumentTemplates\DocumentTemplateFactory;
-use BWF\DocumentTemplates\DocumentTemplates\DocumentTemplateModel;
 use BWF\DocumentTemplates\DocumentTemplates\DocumentTemplateModelInterface;
 use BWF\DocumentTemplates\MailTemplates\MailTemplateInterface;
 use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
 
 class TestQueueableMail extends Mailable implements ShouldQueue
 {
@@ -19,6 +17,12 @@ class TestQueueableMail extends Mailable implements ShouldQueue
 
     /** @var MailTemplateInterface */
     public $mailTemplate;
+
+    /** @var DocumentTemplateModelInterface */
+    protected $mailTemplateModel;
+
+    /** @var array */
+    protected $templateData = [];
 
 
     /**
@@ -30,10 +34,8 @@ class TestQueueableMail extends Mailable implements ShouldQueue
      */
     public function __construct(DocumentTemplateModelInterface $mailTemplateModel, $templateData = [])
     {
-        $this->mailTemplate = DocumentTemplateFactory::build($mailTemplateModel);
-        foreach ($templateData as $name => $data){
-            $this->mailTemplate->addTemplateData($data, $name);
-        }
+        $this->mailTemplateModel = $mailTemplateModel;
+        $this->templateData = $templateData;
     }
 
     /**
@@ -43,7 +45,23 @@ class TestQueueableMail extends Mailable implements ShouldQueue
      */
     public function build()
     {
-        return $this->html($this->mailTemplate->render())
-            ->subject($this->mailTemplate->renderSubject());
+        $mailTemplate = $this->getMailTemplate();
+
+        return $this->html($mailTemplate->render())
+            ->subject($mailTemplate->renderSubject());
+    }
+
+    protected function getMailTemplate(): MailTemplateInterface
+    {
+        if ($this->mailTemplate instanceof MailTemplateInterface) {
+            return $this->mailTemplate;
+        }
+
+        $this->mailTemplate = DocumentTemplateFactory::build($this->mailTemplateModel);
+        foreach ($this->templateData as $name => $data) {
+            $this->mailTemplate->addTemplateData($data, $name);
+        }
+
+        return $this->mailTemplate;
     }
 }

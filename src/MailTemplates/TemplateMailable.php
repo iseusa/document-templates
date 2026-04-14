@@ -2,7 +2,6 @@
 
 namespace BWF\DocumentTemplates\MailTemplates;
 
-use App\User;
 use BWF\DocumentTemplates\DocumentTemplates\DocumentTemplateFactory;
 use BWF\DocumentTemplates\DocumentTemplates\DocumentTemplateModelInterface;
 use Illuminate\Bus\Queueable;
@@ -16,6 +15,12 @@ class TemplateMailable extends Mailable
     /** @var MailTemplateInterface */
     public $mailTemplate;
 
+    /** @var DocumentTemplateModelInterface */
+    protected $mailTemplateModel;
+
+    /** @var array */
+    protected $templateData = [];
+
 
     /**
      * Create a new message instance.
@@ -26,10 +31,8 @@ class TemplateMailable extends Mailable
      */
     public function __construct(DocumentTemplateModelInterface $mailTemplateModel, $templateData = [])
     {
-        $this->mailTemplate = DocumentTemplateFactory::build($mailTemplateModel);
-        foreach ($templateData as $name => $data) {
-            $this->mailTemplate->addTemplateData($data, $name);
-        }
+        $this->mailTemplateModel = $mailTemplateModel;
+        $this->templateData = $templateData;
     }
 
     /**
@@ -39,7 +42,24 @@ class TemplateMailable extends Mailable
      */
     public function build()
     {
-        return $this->html($this->mailTemplate->render())
-            ->subject($this->mailTemplate->renderSubject());
+        $mailTemplate = $this->getMailTemplate();
+
+        return $this->html($mailTemplate->render())
+            ->subject($mailTemplate->renderSubject());
+    }
+
+    protected function getMailTemplate(): MailTemplateInterface
+    {
+        if ($this->mailTemplate instanceof MailTemplateInterface) {
+            return $this->mailTemplate;
+        }
+
+        $this->mailTemplate = DocumentTemplateFactory::build($this->mailTemplateModel);
+
+        foreach ($this->templateData as $name => $data) {
+            $this->mailTemplate->addTemplateData($data, $name);
+        }
+
+        return $this->mailTemplate;
     }
 }

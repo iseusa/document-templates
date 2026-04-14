@@ -103,6 +103,10 @@ class DocumentTemplatePdfTest extends TestCase
      */
     public function it_should_render_pdf_with_browsershot_pdf_renderer()
     {
+        if (!class_exists('Spatie\\Browsershot\\Browsershot')) {
+            $this->markTestSkipped('spatie/browsershot is not installed.');
+        }
+
         config(['document_templates.pdf_renderer' => BrowsershotPdfRenderer::class]);
 
         $filePath = $this->documentTemplate->renderPdf(storage_path('app/test.pdf'));
